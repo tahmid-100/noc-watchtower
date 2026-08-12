@@ -1,0 +1,8 @@
+[
+    {"name": "Core-Router-1", "ip": "127.0.0.1", "site": "Dhaka-Site1", "severity": "Critical"},
+    {"name": "Core-Router-2", "ip": "127.0.0.1", "site": "Dhaka-Site1", "severity": "Critical"},
+    {"name": "Access-Switch-A", "ip": "192.168.99.99", "site": "Dhaka-Site1", "severity": "Medium"},
+    {"name": "Access-Switch-B", "ip": "192.168.99.100", "site": "Dhaka-Site1", "severity": "Medium"},
+    {"name": "BRAS-1", "ip": "127.0.0.1", "site": "Dhaka-Site2", "severity": "Critical"},
+    {"name": "OLT-1", "ip": "192.168.88.88", "site": "Dhaka-Site2", "severity": "High"}
+]

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NOC Watchtower - Dashboard</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .up { color: green; font-weight: bold; }
+        .down { color: red; font-weight: bold; }
+        table { border-collapse: collapse; width: 80%; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; }
+        th { background-color: #f2f2f2; }
+        .form-section { border: 1px solid #ddd; padding: 15px; margin: 15px 0; width: 80%; }
+        input, select, button { padding: 6px; margin: 5px 5px 5px 0; }
+        #stats { margin-top: 10px; }
+        #stats li { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>NOC Dashboard – Summit Communications (Simulated)</h1>
+    <p>
+        <a href="/tickets">View Open Tickets</a> |
+        <form method="POST" action="/maintenance/toggle" style="display:inline;">
+            <button type="submit">Toggle Maintenance</button>
+        </form>
+        (Current: <strong>{{ 'ON' if maintenance else 'OFF' }}</strong>)
+    </p>
+
+    <h2>Device Status</h2>
+    <table>
+        <tr><th>Device</th><th>IP</th><th>Site</th><th>Status</th><th>Fault</th><th>Ticket</th></tr>
+        {% for d in device_status %}
+        <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.ip }}</td>
+            <td>{{ d.site }}</td>
+            <td class="{{ 'up' if d.status == 'UP' else 'down' }}">{{ d.status }}</td>
+            <td>{{ d.fault }}</td>
+            <td>{% if d.ticket_id %}<a href="/tickets">#{{ d.ticket_id }}</a>{% else %}-{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Active Power Issues (Correlated)</h2>
+    <ul>
+        {% for t in power_issues %}
+        <li>{{ t.device }} – Ticket #{{ t.id }} ({{ t.status }})</li>
+        {% else %}
+        <li>No active power issues.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Schedule Maintenance</h2>
+    <div class="form-section">
+        <form method="POST" action="/maintenance/schedule">
+            <label for="device">Device:</label>
+            <select name="device" required>
+                {% for d in device_status %}
+                <option value="{{ d.name }}">{{ d.name }}</option>
+                {% endfor %}
+            </select>
+            <br>
+            <label for="start">Start:</label>
+            <input type="datetime-local" name="start" required>
+            <br>
+            <label for="end">End:</label>
+            <input type="datetime-local" name="end" required>
+            <br>
+            <label for="reason">Reason:</label>
+            <input type="text" name="reason" placeholder="Planned work">
+            <br>
+            <button type="submit">Schedule Maintenance</button>
+        </form>
+    </div>
+
+    <h2>Ticket Stats</h2>
+    <div id="stats">Loading...</div>
+
+    <script>
+    fetch('/api/stats')
+      .then(res => res.json())
+      .then(data => {
+          let html = '<ul>';
+          data.forEach(d => html += `<li><strong>${d.status}:</strong> ${d.count} ticket(s)</li>`);
+          html += '</ul>';
+          document.getElementById('stats').innerHTML = html;
+      })
+      .catch(err => document.getElementById('stats').innerHTML = 'Failed to load stats');
+    </script>
+</body>
+</html> 
